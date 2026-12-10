@@ -312,9 +312,10 @@
         '<input data-qr="link" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="index.html" value="' + esc(qr.link) + '">' +
         '<span>Vacío = el cliente elige la carta en el QR. Escribe una dirección de la carta, por ejemplo index.html, noche.html, desayunos.html o domicilios.html.</span>' +
       '</label>' +
+      '<p class="qr__label">Escoge la carta que abre el QR</p>' +
       '<div class="qr__quick">' +
         '<button type="button" data-qr-set="">Elegir carta en el QR</button>' +
-        '<button type="button" data-qr-set="index.html">Mesas</button>' +
+        '<button type="button" data-qr-set="index.html">Almuerzo (mesas)</button>' +
         '<button type="button" data-qr-set="desayunos.html">Desayunos</button>' +
         '<button type="button" data-qr-set="noche.html">Noche</button>' +
         '<button type="button" data-qr-set="domicilios.html">Domicilios</button>' +
@@ -326,9 +327,16 @@
     if (tag) frame.appendChild(tag.box);
     else frame.textContent = "No se pudo dibujar el QR.";
 
+    var quick = Array.prototype.slice.call(form.querySelectorAll("[data-qr-set]"));
+
     function syncBadge() {
       var badge = head.querySelector("[data-qr-badge]");
       if (badge) badge.textContent = qr.link ? qr.link.replace(/^https?:\/\//, "") : "Elige la carta en el QR";
+      quick.forEach(function (button) {
+        var on = normalizeLink(button.getAttribute("data-qr-set")) === qr.link;
+        if (on) button.setAttribute("data-on", "");
+        else button.removeAttribute("data-on");
+      });
     }
     syncBadge();
 
@@ -346,12 +354,16 @@
       onEdit();
     });
 
-    Array.prototype.forEach.call(form.querySelectorAll("[data-qr-set]"), function (button) {
+    quick.forEach(function (button) {
       button.addEventListener("click", function () {
         qr.link = normalizeLink(button.getAttribute("data-qr-set"));
         input.value = qr.link;
         syncBadge();
         onEdit();
+        /* El botón guarda al momento, sin esperar la pausa del guardado. */
+        clearTimeout(saveTimer);
+        save();
+        showBar(qr.link ? "Listo: el QR ahora abre " + button.textContent + "." : "Listo: el QR deja que el cliente elija la carta.", "ok");
       });
     });
 
@@ -425,11 +437,11 @@
     var wrap = document.createElement("div");
     wrap.className = "peds";
     wrap.innerHTML =
-      '<p class="peds__note">Aquí quedan los clientes que enviaron su pedido por la carta de domicilios. Se guardan solos en la base y se borran solos a los 76 días. Toca el teléfono para escribirle por WhatsApp.</p>' +
+      '<p class="peds__note">Aquí quedan los clientes que enviaron su pedido por la carta de domicilios. Se guardan solos en la base y se borran solos a los 10 días. Toca el teléfono para escribirle por WhatsApp.</p>' +
       '<div class="peds__stats" data-peds-stats></div>' +
       '<div class="peds__bar">' +
         '<button type="button" class="qr__btn" data-peds-reload>Actualizar</button>' +
-        '<button type="button" class="qr__btn" data-peds-clean>Borrar los de más de 76 días</button>' +
+        '<button type="button" class="qr__btn" data-peds-clean>Borrar los de más de 10 días</button>' +
       '</div>' +
       '<div class="peds__list" data-peds-list><p class="peds__empty">Abriendo la lista…</p></div>';
     body.appendChild(wrap);
@@ -462,7 +474,7 @@
       badge.textContent = rows.length + (rows.length === 1 ? " pedido" : " pedidos");
 
       stats.innerHTML =
-        '<div class="peds__stat"><b>' + rows.length + "</b><span>Pedidos (76 días)</span></div>" +
+        '<div class="peds__stat"><b>' + rows.length + "</b><span>Pedidos (10 días)</span></div>" +
         '<div class="peds__stat"><b>' + count + "</b><span>Clientes distintos</span></div>" +
         '<div class="peds__stat"><b>' + todayCount + "</b><span>Hoy</span></div>" +
         '<div class="peds__stat"><b>' + weekCount + "</b><span>Últimos 7 días</span></div>" +
@@ -519,7 +531,7 @@
     wrap.querySelector("[data-peds-clean]").addEventListener("click", function () {
       rpc("panel_pedidos_limpiar", { p_pin: PIN })
         .then(function (deleted) {
-          showBar(deleted ? "Se borraron " + deleted + " pedidos viejos." : "No había pedidos de más de 76 días.", "ok");
+          showBar(deleted ? "Se borraron " + deleted + " pedidos viejos." : "No había pedidos de más de 10 días.", "ok");
           loadPeds();
         })
         .catch(function () {
