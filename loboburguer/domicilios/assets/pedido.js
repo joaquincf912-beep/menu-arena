@@ -141,6 +141,7 @@
       });
     }
     state.sent = false;
+    state.logged = false;
     save();
     render();
     popTray();
@@ -369,6 +370,54 @@
     return out.join("\n");
   };
 
+  /* Guarda el pedido en la base del panel (tabla domicilios_pedidos) para que
+     el dueño vea cuántas personas pidieron a domicilio. Si falla, el pedido
+     por WhatsApp sigue igual. */
+  var logOrder = function () {
+    if (state.logged) return;
+    var conf = window.LOBO_CONFIG || {};
+    var url = String(conf.supabaseUrl || "").replace(/\/$/, "");
+    var key = conf.supabaseKey || "";
+    if (!url || !key) return;
+
+    var t = totals();
+    var platos = state.items.map(function (line) {
+      var item = find(line.key);
+      var unit = linePrice(line);
+      return {
+        plato: (item ? item.name : line.key) + (line.opt ? " (" + line.opt + ")" : ""),
+        cantidad: line.qty,
+        sin: (line.sin || []).join(", "),
+        nota: line.notes || "",
+        precio: unit
+      };
+    });
+
+    state.logged = true;
+
+    fetch(url + "/rest/v1/domicilios_pedidos", {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: "Bearer " + key,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      keepalive: true,
+      body: JSON.stringify({
+        cliente: String(state.customer.name || "").slice(0, 80),
+        telefono: String(state.customer.phone || "").slice(0, 40),
+        direccion: String(state.customer.address || "").slice(0, 300),
+        referencia: String(state.customer.ref || "").slice(0, 200),
+        pago: String(state.customer.pay || "").slice(0, 40),
+        notas: String(state.customer.notes || "").slice(0, 300),
+        platos: platos,
+        platos_count: state.items.reduce(function (n, line) { return n + line.qty; }, 0),
+        total: t.unknown ? null : Math.round(t.total * 100) / 100
+      })
+    }).catch(function () {});
+  };
+
   var send = function () {
     var errors = validate();
     if (Object.keys(errors).length) {
@@ -381,6 +430,7 @@
     }
     if (!state.items.length) { state.step = "cart"; render(); return; }
     window.open(waUrl(buildMessage()), "_blank", "noopener");
+    logOrder();
     state.sent = true;
     render();
     tell("Abrimos WhatsApp con tu pedido: envíalo para que lo confirmemos.");

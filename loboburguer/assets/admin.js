@@ -371,6 +371,173 @@
     return panel;
   }
 
+  /* ---------- pedidos a domicilio ---------- */
+
+  function rpc(name, body) {
+    return fetch(base + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: {
+        apikey: apiKey,
+        Authorization: "Bearer " + apiKey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body || {})
+    }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    });
+  }
+
+  function dayStart(daysAgo) {
+    var date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (daysAgo || 0));
+    return date.getTime();
+  }
+
+  function whenText(value) {
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return "";
+    var day = date.getDate();
+    var month = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][date.getMonth()];
+    var h = date.getHours();
+    var m = date.getMinutes();
+    return day + " " + month + " · " + h + ":" + (m < 10 ? "0" + m : m);
+  }
+
+  function buildPedsPanel(open) {
+    var panel = document.createElement("details");
+    panel.className = "panel";
+    panel.setAttribute("data-section", "pedidos");
+    panel.open = open !== undefined ? open : false;
+
+    var head = document.createElement("summary");
+    head.className = "panel__head";
+    head.innerHTML =
+      '<svg class="panel__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<span class="panel__title">Pedidos a domicilio</span>' +
+      '<span class="panel__count" data-peds-badge>Cargando…</span>';
+    panel.appendChild(head);
+
+    var body = document.createElement("div");
+    body.className = "panel__body";
+
+    var wrap = document.createElement("div");
+    wrap.className = "peds";
+    wrap.innerHTML =
+      '<p class="peds__note">Aquí quedan los clientes que enviaron su pedido por la carta de domicilios. Se guardan solos en la base y se borran solos a los 76 días. Toca el teléfono para escribirle por WhatsApp.</p>' +
+      '<div class="peds__stats" data-peds-stats></div>' +
+      '<div class="peds__bar">' +
+        '<button type="button" class="qr__btn" data-peds-reload>Actualizar</button>' +
+        '<button type="button" class="qr__btn" data-peds-clean>Borrar los de más de 76 días</button>' +
+      '</div>' +
+      '<div class="peds__list" data-peds-list><p class="peds__empty">Abriendo la lista…</p></div>';
+    body.appendChild(wrap);
+    panel.appendChild(body);
+
+    var badge = head.querySelector("[data-peds-badge]");
+    var stats = wrap.querySelector("[data-peds-stats]");
+    var list = wrap.querySelector("[data-peds-list]");
+    var loaded = false;
+    var rows = [];
+
+    function paint() {
+      var today = dayStart(0);
+      var week = dayStart(6);
+      var clients = {};
+      var sold = 0;
+      var todayCount = 0;
+      var weekCount = 0;
+
+      rows.forEach(function (row) {
+        var at = new Date(row.creado_en).getTime();
+        var who = String(row.telefono || "").replace(/\D/g, "") || row.cliente || "";
+        if (who) clients[who] = true;
+        if (at >= today) todayCount += 1;
+        if (at >= week) weekCount += 1;
+        if (row.total !== null && row.total !== undefined) sold += Number(row.total) || 0;
+      });
+
+      var count = Object.keys(clients).length;
+      badge.textContent = rows.length + (rows.length === 1 ? " pedido" : " pedidos");
+
+      stats.innerHTML =
+        '<div class="peds__stat"><b>' + rows.length + "</b><span>Pedidos (76 días)</span></div>" +
+        '<div class="peds__stat"><b>' + count + "</b><span>Clientes distintos</span></div>" +
+        '<div class="peds__stat"><b>' + todayCount + "</b><span>Hoy</span></div>" +
+        '<div class="peds__stat"><b>' + weekCount + "</b><span>Últimos 7 días</span></div>" +
+        '<div class="peds__stat"><b>$' + priceText(Math.round(sold * 100) / 100) + "</b><span>Total en platos</span></div>";
+
+      if (!rows.length) {
+        list.innerHTML = '<p class="peds__empty">Todavía no hay pedidos guardados. Cuando un cliente envíe su pedido por la carta de domicilios, aparece aquí.</p>';
+        return;
+      }
+
+      list.innerHTML = rows.map(function (row) {
+        var phone = String(row.telefono || "").replace(/\D/g, "");
+        var wa = phone.length >= 7 ? '<a class="pord__phone" href="https://wa.me/' + (phone.length <= 11 ? "58" + phone.replace(/^0/, "") : phone) + '" target="_blank" rel="noopener">' + esc(row.telefono) + "</a>" : '<span class="pord__phone">' + esc(row.telefono || "sin teléfono") + "</span>";
+        var platos = Array.isArray(row.platos) ? row.platos : [];
+        var lines = platos.map(function (line) {
+          var extra = line.sin ? " sin " + line.sin : "";
+          var note = line.nota ? " · nota: " + line.nota : "";
+          return (line.cantidad || 1) + " × " + (line.plato || "") + extra + note;
+        }).join(" | ");
+        var money = row.total === null || row.total === undefined ? "a confirmar" : "$" + priceText(row.total);
+
+        return '<article class="pord">' +
+          '<div class="pord__top">' +
+            '<b class="pord__name">' + esc(row.cliente || "Cliente") + "</b>" +
+            '<span class="pord__when">' + esc(whenText(row.creado_en)) + "</span>" +
+          "</div>" +
+          '<p class="pord__meta">' + wa +
+            (row.pago ? " · " + esc(row.pago) : "") +
+            " · " + (row.platos_count || platos.length) + " platos · <b>" + esc(money) + "</b></p>" +
+          (row.direccion ? '<p class="pord__dir">' + esc(row.direccion) + (row.referencia ? " · " + esc(row.referencia) : "") + "</p>" : "") +
+          (lines ? '<p class="pord__items">' + esc(lines) + "</p>" : "") +
+        "</article>";
+      }).join("");
+    }
+
+    function load() {
+      badge.textContent = "Cargando…";
+      return rpc("panel_pedidos", { p_pin: PIN })
+        .then(function (data) {
+          rows = Array.isArray(data) ? data : [];
+          loaded = true;
+          paint();
+        })
+        .catch(function () {
+          badge.textContent = "Sin conexión";
+          list.innerHTML = '<p class="peds__empty">No se pudo cargar la lista. Revisa la conexión y toca Actualizar.</p>';
+        });
+    }
+
+    wrap.querySelector("[data-peds-reload]").addEventListener("click", function () {
+      loadPeds();
+    });
+
+    wrap.querySelector("[data-peds-clean]").addEventListener("click", function () {
+      rpc("panel_pedidos_limpiar", { p_pin: PIN })
+        .then(function (deleted) {
+          showBar(deleted ? "Se borraron " + deleted + " pedidos viejos." : "No había pedidos de más de 76 días.", "ok");
+          loadPeds();
+        })
+        .catch(function () {
+          showBar("No se pudo borrar. Revisa la conexión.", "error");
+        });
+    });
+
+    panel.addEventListener("toggle", function () {
+      if (panel.open && !loaded) loadPeds();
+    });
+
+    function loadPeds() { return load(); }
+
+    loadPeds();
+
+    return panel;
+  }
+
   function showBar(text, state, autoHide) {
     clearTimeout(hideTimer);
     bar.hidden = false;
@@ -974,6 +1141,7 @@
 
     if (domi && !stateKey) app.appendChild(buildDomiPanel(openPanels.domicilios));
     if (!stateKey) app.appendChild(buildQrPanel(openPanels.qr));
+    if (!stateKey) app.appendChild(buildPedsPanel(openPanels.pedidos));
 
     viewSections().forEach(function (section, index) {
       var panel = document.createElement("details");
