@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loboburguer — Carta</title>
+<meta name="description" content="Un solo QR para todas las cartas de Loboburguer Restaurant: mesas, desayunos, noche y domicilios.">
+<meta name="theme-color" content="#faf6f0">
+<script>
+/* Igual en traccionweb.com/loboburguer que en la raíz de loboburger.site. */
+(function () {
+  var base = location.pathname.split("/")[1] === "loboburguer" ? "/loboburguer/" : "/";
+  document.write('<base href="' + base + '">');
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://dlznvpmxolahwcvqsmli.supabase.co" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap">
+<link rel="icon" href="assets/img/logo.svg">
+<style>
+:root {
+  --paper: #faf6f0;
+  --ink: #241b16;
+  --muted: #8b7969;
+  --line: #e6dbcc;
+  --wine: #6d1f27;
+  --gold: #b08a4f;
+  --display: "Cormorant Garamond", Georgia, serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 26px 18px 34px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #fffdf9 0%, var(--paper) 60%);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.shell { width: 100%; max-width: 560px; text-align: center; }
+.emblem { width: 62px; height: 62px; margin: 0 auto 14px; }
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(32px, 8vw, 44px);
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+.sub {
+  margin: 6px 0 0;
+  font-family: var(--display);
+  font-size: 15px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0 22px;
+  color: var(--sand, #d8c2a2);
+}
+.rule span { width: 52px; height: 1px; background: var(--line); }
+.rule i { width: 5px; height: 5px; border: 1px solid var(--gold); transform: rotate(45deg); }
+.lede { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+.list { display: grid; gap: 10px; text-align: left; }
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffdf9;
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.card:hover {
+  border-color: rgba(109, 31, 39, .35);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(36, 27, 22, .07);
+}
+.card__mark {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--wine);
+  font-family: var(--display);
+  font-size: 16px;
+}
+.card__text { min-width: 0; }
+.card__name {
+  display: block;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 500;
+}
+.card__note { display: block; font-size: 12px; color: var(--muted); }
+.card__go { margin-left: auto; color: var(--muted); font-size: 18px; }
+.foot { margin: 24px 0 0; font-size: 11.5px; letter-spacing: .06em; color: var(--muted); }
+.loading { margin: 0; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="shell">
+  <img class="emblem" src="assets/img/emblem.svg" alt="" width="62" height="62" aria-hidden="true">
+  <p class="eyebrow">Bienvenido</p>
+  <h1>Loboburguer</h1>
+  <p class="sub">Restaurant</p>
+  <div class="rule" aria-hidden="true"><span></span><i></i><span></span></div>
+
+  <div id="app">
+    <p class="loading">Abriendo la carta…</p>
+  </div>
+
+  <p class="foot">Precios en dólares · © 2026 Loboburguer Restaurant</p>
+</main>
+
+<script src="assets/config.js?v=3"></script>
+<script>
+(function () {
+  var CARDS = [
+    { id: "mesas", name: "Carta de mesas", note: "Almuerzos, parrillas, pollo y más", href: "index.html", mark: "I" },
+    { id: "desayunos", name: "Carta de desayunos", note: "De 6:30 a. m. a 11:00 a. m.", href: "desayunos.html", mark: "II" },
+    { id: "noche", name: "Carta de noche", note: "Hamburguesas y especiales de la noche", href: "noche.html", mark: "III" },
+    { id: "domicilios", name: "Domicilios", note: "Pide por WhatsApp y lleva a tu puerta", href: "domicilios.html", mark: "IV" }
+  ];
+
+  var config = window.LOBO_CONFIG || {};
+  var base = String(config.supabaseUrl || "").replace(/\/$/, "");
+  var apiKey = config.supabaseKey || "";
+  var stateId = config.stateId || "__lobo_menu__";
+  var app = document.getElementById("app");
+
+  function go(href) {
+    location.replace(/^https?:/i.test(href) ? href : new URL(href, document.baseURI).href);
+  }
+
+  function chosen() {
+    var match = /[?&]m=([a-z]+)/.exec(location.search);
+    if (!match) return null;
+    var id = match[1];
+    for (var i = 0; i < CARDS.length; i++) {
+      if (CARDS[i].id === id) return CARDS[i];
+    }
+    return null;
+  }
+
+  function draw() {
+    var list = document.createElement("div");
+    list.className = "list";
+    CARDS.forEach(function (card) {
+      var link = document.createElement("a");
+      link.className = "card";
+      link.href = card.href;
+      link.innerHTML =
+        '<span class="card__mark" aria-hidden="true">' + card.mark + "</span>" +
+        '<span class="card__text">' +
+          '<span class="card__name">' + card.name + "</span>" +
+          '<span class="card__note">' + card.note + "</span>" +
+        "</span>" +
+        '<span class="card__go" aria-hidden="true">›</span>';
+      list.appendChild(link);
+    });
+
+    app.innerHTML = "";
+    var lede = document.createElement("p");
+    lede.className = "lede";
+    lede.textContent = "Elige la carta que quieres ver.";
+    app.appendChild(lede);
+    app.appendChild(list);
+  }
+
+  /* Un QR de una mesa puede venir con ?m=mesas: va directo a esa carta. */
+  var forced = chosen();
+  if (forced) {
+    go(forced.href);
+    return;
+  }
+
+  var picked = false;
+
+  function useLink(link) {
+    if (picked) return;
+    picked = true;
+    var text = String(link == null ? "" : link).trim();
+    if (!text) {
+      draw();
+      return;
+    }
+    go(text);
+  }
+
+  if (base && apiKey) {
+    var timer = setTimeout(function () { useLink(""); }, 4000);
+
+    fetch(base + "/rest/v1/menu_state?id=eq." + encodeURIComponent(stateId) + "&select=state", {
+      headers: { apikey: apiKey, Authorization: "Bearer " + apiKey, Accept: "application/json" },
+      cache: "no-store"
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then(function (rows) {
+        clearTimeout(timer);
+        var state = (rows && rows[0] && rows[0].state) || {};
+        var qr = state.__qr__ && typeof state.__qr__ === "object" ? state.__qr__ : {};
+        useLink(qr.link);
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        useLink("");
+      });
+  } else {
+    draw();
+  }
+})();
+</script>
+</body>
+</html>

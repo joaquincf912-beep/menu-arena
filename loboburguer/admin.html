@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/admin.css?v=11">
+<link rel="stylesheet" href="assets/admin.css?v=12">
 <link rel="icon" href="assets/img/logo.svg">
 </head>
 <body>
@@ -30,8 +30,10 @@
   <div class="top__nav">
     <nav class="switch" aria-label="Carta que administras">
       <a class="switch__item is-on" data-carta="dia" href="admin.html" aria-current="page">Mesas</a>
+      <a class="switch__item" data-carta="desayunos" href="admin.html?carta=desayunos">Desayunos</a>
       <a class="switch__item" data-carta="noche" href="admin.html?carta=noche">Noche</a>
     </nav>
+    <a class="top__link" href="qr.html" target="_blank" rel="noopener">Ver QR</a>
     <a class="top__link" href="index.html" target="_blank" rel="noopener">Ver carta</a>
     <a class="top__link" href="domicilios.html" target="_blank" rel="noopener">Ver domicilios</a>
   </div>
@@ -48,30 +50,42 @@
 
 <script src="assets/config.js?v=3"></script>
 <script src="assets/data.js?v=5"></script>
+<script src="assets/data-desayunos.js?v=2"></script>
 <script src="assets/data-noche.js?v=2"></script>
 <script>
-  /* La carta de noche se administra en esta misma página (?carta=noche):
-     al cambiar de carta no se vuelve a pedir el PIN porque es la misma
-     pestaña y la sesión del panel sigue abierta. */
+  /* Las cartas de desayunos y de noche se administran en esta misma página
+     (?carta=desayunos y ?carta=noche): al cambiar de carta no se vuelve a
+     pedir el PIN porque es la misma pestaña y la sesión sigue abierta. */
   (function () {
-    var noche = /(^|[?&])carta=noche(&|=|$)/.test(location.search);
-    if (!noche) return;
+    var carta = /(^|[?&])carta=([a-z]+)(&|=|$)/.exec(location.search);
+    carta = carta ? carta[2] : "dia";
+    if (carta !== "noche" && carta !== "desayunos") carta = "dia";
+    if (carta === "dia") return;
 
-    window.LOBO_MENU = window.LOBO_MENU_NOCHE;
-    window.LOBO_CONFIG.stateKey = "__noche__";
-
-    document.title = "Panel de la carta de noche · Loboburguer";
-    var subtitle = document.querySelector(".top__name span");
-    if (subtitle) subtitle.textContent = "Panel de la carta de noche";
+    if (carta === "noche") {
+      window.LOBO_MENU = window.LOBO_MENU_NOCHE;
+      window.LOBO_CONFIG.stateKey = "__noche__";
+      document.title = "Panel de la carta de noche · Loboburguer";
+      var subtitle = document.querySelector(".top__name span");
+      if (subtitle) subtitle.textContent = "Panel de la carta de noche";
+    } else {
+      window.LOBO_MENU = window.LOBO_MENU_DESAYUNOS;
+      window.LOBO_CONFIG.stateKey = "__desayunos__";
+      window.LOBO_CONFIG.badge = "Plato de desayuno";
+      document.title = "Panel de la carta de desayunos · Loboburguer";
+      var subtitle2 = document.querySelector(".top__name span");
+      if (subtitle2) subtitle2.textContent = "Panel de la carta de desayunos";
+    }
 
     Array.prototype.forEach.call(document.querySelectorAll(".switch__item"), function (item) {
-      var on = item.getAttribute("data-carta") === "noche";
+      var on = item.getAttribute("data-carta") === carta;
       item.classList.toggle("is-on", on);
       if (on) item.setAttribute("aria-current", "page");
       else item.removeAttribute("aria-current");
     });
   })();
 </script>
-<script src="assets/admin.js?v=15"></script>
+<script src="assets/qrcode.js"></script>
+<script src="assets/admin.js?v=16"></script>
 </body>
 </html>

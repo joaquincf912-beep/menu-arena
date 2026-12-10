@@ -18,6 +18,14 @@
   var PIN = String(config.pin || "1987");
   var UNLOCKED = "lobo_admin_unlocked";
 
+  /* Nombre de la carta que se está editando: "carta de las mesas",
+     "carta de desayunos" o "carta de noche". */
+  var cardLabel = stateKey === "__noche__" ? "carta de noche"
+    : stateKey === "__desayunos__" ? "carta de desayunos"
+    : "carta de las mesas";
+  var badgeText = config.badge || "Plato nocturno";
+  var qrUrl = config.qrUrl || "https://loboburger.site/qr.html";
+
   var defaults = {};
   var current = {};
   var root = {};
@@ -51,6 +59,11 @@
       }
     }
   };
+
+  /* Dirección del QR único: la página qr.html lee este enlace y manda al
+     cliente a la carta que corresponda. Si está vacío, qr.html muestra el
+     menú para elegir la carta. */
+  var qr = { link: "" };
 
   var domi = null;
 
@@ -241,6 +254,123 @@
     return panel;
   }
 
+  /* ---------- datos del QR ---------- */
+
+  function normalizeLink(value) {
+    var text = String(value == null ? "" : value).trim();
+    if (!text) return "";
+    if (/^https?:\/\//i.test(text)) return text;
+    return text.replace(/^\.?\//, "");
+  }
+
+  function normalizeQr(raw) {
+    var source = raw && typeof raw === "object" ? raw : {};
+    return { link: normalizeLink(source.link) };
+  }
+
+  function qrTag(url) {
+    if (typeof window.qrcode !== "function") return null;
+    var code = window.qrcode(0, "M");
+    code.addData(url);
+    code.make();
+    var box = document.createElement("div");
+    box.className = "qr__code";
+    box.innerHTML = code.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    return { box: box, code: code };
+  }
+
+  function buildQrPanel(open) {
+    var panel = document.createElement("details");
+    panel.className = "panel";
+    panel.setAttribute("data-section", "qr");
+    panel.open = open !== undefined ? open : false;
+
+    var head = document.createElement("summary");
+    head.className = "panel__head";
+    head.innerHTML =
+      '<svg class="panel__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<span class="panel__title">QR de las mesas</span>' +
+      '<span class="panel__count" data-qr-badge></span>';
+    panel.appendChild(head);
+
+    var body = document.createElement("div");
+    body.className = "panel__body";
+
+    var form = document.createElement("form");
+    form.className = "domi qr";
+    form.innerHTML =
+      '<p class="domi__note">Este QR es uno solo para todas las cartas. Siempre apunta a <strong>' + esc(qrUrl) + '</strong>; desde aquí eliges a qué carta manda. Si dejas el enlace vacío, el cliente ve un menú para escoger la carta.</p>' +
+      '<div class="qr__top">' +
+        '<div class="qr__frame" data-qr-frame></div>' +
+        '<div class="qr__actions">' +
+          '<p class="qr__url">' + esc(qrUrl) + '</p>' +
+          '<a class="qr__btn" data-qr-open href="' + esc(qrUrl) + '" target="_blank" rel="noopener">Abrir el QR</a>' +
+          '<button class="qr__btn" type="button" data-qr-save>Descargar el QR</button>' +
+        '</div>' +
+      '</div>' +
+      '<label>Enlace al que manda el QR' +
+        '<input data-qr="link" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="index.html" value="' + esc(qr.link) + '">' +
+        '<span>Vacío = el cliente elige la carta en el QR. Escribe una dirección de la carta, por ejemplo index.html, noche.html, desayunos.html o domicilios.html.</span>' +
+      '</label>' +
+      '<div class="qr__quick">' +
+        '<button type="button" data-qr-set="">Elegir carta en el QR</button>' +
+        '<button type="button" data-qr-set="index.html">Mesas</button>' +
+        '<button type="button" data-qr-set="desayunos.html">Desayunos</button>' +
+        '<button type="button" data-qr-set="noche.html">Noche</button>' +
+        '<button type="button" data-qr-set="domicilios.html">Domicilios</button>' +
+      '</div>' +
+      '<p class="domi__hint">Para una mesa concreta sin tocar esto, imprime su QR con <strong>' + esc(qrUrl) + '?m=mesas</strong> (o <code>?m=desayunos</code>, <code>?m=noche</code>, <code>?m=domicilios</code>): ese QR va directo a esa carta aunque aquí haya otro enlace.</p>';
+
+    var frame = form.querySelector("[data-qr-frame]");
+    var tag = qrTag(qrUrl);
+    if (tag) frame.appendChild(tag.box);
+    else frame.textContent = "No se pudo dibujar el QR.";
+
+    function syncBadge() {
+      var badge = head.querySelector("[data-qr-badge]");
+      if (badge) badge.textContent = qr.link ? qr.link.replace(/^https?:\/\//, "") : "Elige la carta en el QR";
+    }
+    syncBadge();
+
+    var input = form.querySelector('[data-qr="link"]');
+
+    input.addEventListener("input", function () {
+      qr.link = normalizeLink(input.value);
+      syncBadge();
+      onEdit();
+    });
+
+    input.addEventListener("blur", function () {
+      input.value = qr.link;
+      syncBadge();
+      onEdit();
+    });
+
+    Array.prototype.forEach.call(form.querySelectorAll("[data-qr-set]"), function (button) {
+      button.addEventListener("click", function () {
+        qr.link = normalizeLink(button.getAttribute("data-qr-set"));
+        input.value = qr.link;
+        syncBadge();
+        onEdit();
+      });
+    });
+
+    form.querySelector("[data-qr-save]").addEventListener("click", function () {
+      var code = qrTag(qrUrl);
+      if (!code) return;
+      var link = document.createElement("a");
+      link.href = code.code.createDataURL(8, 2);
+      link.download = "qr-loboburguer.png";
+      link.click();
+    });
+
+    form.addEventListener("submit", function (event) { event.preventDefault(); });
+
+    body.appendChild(form);
+    panel.appendChild(body);
+    return panel;
+  }
+
   function showBar(text, state, autoHide) {
     clearTimeout(hideTimer);
     bar.hidden = false;
@@ -272,7 +402,7 @@
         '<div class="confirm__box" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">' +
           '<p class="confirm__tag">Quitar de la carta</p>' +
           '<h2 class="confirm__title" id="confirmTitle"></h2>' +
-          '<p class="confirm__text" id="confirmText">Dejará de aparecer en la ' + (stateKey ? "carta de noche" : "carta de las mesas") + '. Puedes deshacerlo justo después.</p>' +
+          '<p class="confirm__text" id="confirmText">Dejará de aparecer en la ' + cardLabel + '. Puedes deshacerlo justo después.</p>' +
           '<div class="confirm__actions">' +
             '<button type="button" class="confirm__cancel">Cancelar</button>' +
             '<button type="button" class="confirm__ok">Eliminar</button>' +
@@ -609,7 +739,7 @@
     if (stateKey) {
       var night = document.createElement("span");
       night.className = "row__night";
-      night.textContent = "Plato nocturno";
+      night.textContent = badgeText;
       name.appendChild(night);
     }
 
@@ -830,9 +960,12 @@
     var intro = document.createElement("div");
     intro.className = "intro";
     intro.innerHTML = stateKey
-      ? "<h1>Precios, fotos y platos de la carta de noche</h1>" +
-        "<p>Estos platos aparecen solo en la <strong>carta de noche</strong>, cada uno con su precio de la noche. Escribe el precio en dólares y toca la foto para cambiarla; con <strong>Agregar plato</strong> sumas uno nuevo al final de su sección y con el basurero lo quitas. Se guarda solo y la carta de noche se actualiza en segundos. Deja el precio vacío para mostrar <code>Consultar</code>.</p>" +
-        "<p>Si un plato se agota, toca su etiqueta <strong>Disponible</strong> para ponerlo en <strong>Agotado</strong>: la carta de noche lo muestra agotado. Tócala otra vez para volver a habilitarlo.</p>"
+      ? "<h1>Precios, fotos y platos de la " + cardLabel + "</h1>" +
+        "<p>Estos platos aparecen solo en la <strong>" + cardLabel + "</strong>, cada uno con su precio. Escribe el precio en dólares y toca la foto para cambiarla; con <strong>Agregar plato</strong> sumas uno nuevo al final de su sección y con el basurero lo quitas. Se guarda solo y la " + cardLabel + " se actualiza en segundos. Deja el precio vacío para mostrar <code>Consultar</code>.</p>" +
+        "<p>Si un plato se agota, toca su etiqueta <strong>Disponible</strong> para ponerlo en <strong>Agotado</strong>: la " + cardLabel + " lo muestra agotado. Tócala otra vez para volver a habilitarlo.</p>" +
+        (stateKey === "__desayunos__"
+          ? "<p>La carta de desayunos también aparece en <strong>domicilios</strong>: allí se puede pedir de 6:30 a. m. a 11:00 a. m.</p>"
+          : "")
       : "<h1>Precios, fotos y platos de la carta</h1>" +
         "<p>Escribe el precio en dólares y toca la foto de un plato para cambiarla. Con el botón <strong>Agregar plato</strong> sumas uno nuevo al final de su sección y con el basurero lo quitas de la carta. Se guarda solo y la carta de las mesas se actualiza en segundos. Deja el precio vacío para mostrar <code>Consultar</code>.</p>" +
         "<p>Si un plato se agota, toca su etiqueta <strong>Disponible</strong> para ponerlo en <strong>Agotado</strong>: deja de poder pedirse en domicilios y se muestra agotado en la carta. Tócala otra vez para volver a habilitarlo.</p>" +
@@ -840,6 +973,7 @@
     app.appendChild(intro);
 
     if (domi && !stateKey) app.appendChild(buildDomiPanel(openPanels.domicilios));
+    if (!stateKey) app.appendChild(buildQrPanel(openPanels.qr));
 
     viewSections().forEach(function (section, index) {
       var panel = document.createElement("details");
@@ -925,10 +1059,15 @@
       }
     });
 
-    /* La carta de noche vive en la misma fila: al guardar la de día hay que
-       devolverla tal cual para no borrarla. */
-    if (!stateKey && current.__noche__ && typeof current.__noche__ === "object") {
-      out.__noche__ = JSON.parse(JSON.stringify(current.__noche__));
+    /* Las cartas extra y el QR viven en la misma fila: al guardar la de día
+       hay que devolverlos tal cual para no borrarlos. */
+    if (!stateKey) {
+      ["__noche__", "__desayunos__"].forEach(function (key) {
+        if (current[key] && typeof current[key] === "object") {
+          out[key] = JSON.parse(JSON.stringify(current[key]));
+        }
+      });
+      out.__qr__ = { link: qr.link };
     }
 
     return out;
@@ -1073,6 +1212,8 @@
           current = root;
           domi = normalizeDomi(current.__domicilios__);
           current.__domicilios__ = domi;
+          qr = normalizeQr(current.__qr__);
+          current.__qr__ = { link: qr.link };
         }
         meta = normalizeMeta(current.__loboburguer__);
         saved = JSON.parse(JSON.stringify(current));

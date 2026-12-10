@@ -83,7 +83,36 @@
 
 <script src="assets/config.js?v=3"></script>
 <script src="assets/data.js?v=6"></script>
-<script src="assets/app.js?v=6"></script>
+<script src="../assets/data-desayunos.js?v=2"></script>
+<script>
+  /* Desayunos dentro de la carta de domicilios: se pueden pedir de 6:30 a. m.
+     a 11:00 a. m. Fuera de esa hora la sección queda apagada con el aviso.
+     Los mismos platos y precios del panel de la carta de desayunos. */
+  (function () {
+    var card = window.LOBO_MENU_DESAYUNOS;
+    if (!card || !window.LOBO_MENU) return;
+    var keep = ["desayunos", "empanadas", "pasteles", "sandwich", "tequenos-arepas"];
+    var rest = window.LOBO_MENU.sections.slice();
+
+    window.LOBO_MENU.sections = card.sections.filter(function (section) {
+      return keep.indexOf(section.id) !== -1;
+    }).map(function (section) {
+      return {
+        id: section.id,
+        title: section.title,
+        blurb: section.blurb,
+        from: "06:30",
+        until: "11:00",
+        desayuno: true,
+        quitar: ["Queso", "Jamón", "Huevo", "Salsas", "Vegetales"],
+        items: section.items.map(function (item) {
+          return item;
+        })
+      };
+    }).concat(rest);
+  })();
+</script>
+<script src="assets/app.js?v=7"></script>
 <script src="assets/pedido.js?v=5"></script>
 </body>
 </html>

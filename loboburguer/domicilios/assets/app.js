@@ -139,6 +139,9 @@
   var registry = {};
   var defaults = {};
   var catalog = {};
+  /* Carta de desayunos (dentro de esta misma carta): sus precios y sus
+     platos agotados llegan en __desayunos__ del panel. */
+  var dCard = {};
 
   var meta = { removed: [], added: [] };
   var stateCache = {};
@@ -162,6 +165,7 @@
     defaults[key] = {
       name: item.name,
       section: section.title,
+      desayuno: !!section.desayuno,
       sin: item.quitar !== undefined ? item.quitar : (section.quitar || []),
       price: item.price === undefined ? null : item.price,
       options: item.options ? item.options.map(function (o) { return { label: o.label, price: o.price }; }) : null,
@@ -223,7 +227,7 @@
       (meta.added || []).forEach(function (item) {
         if (item.section === section.id && !removed[section.id + ":" + item.id]) items.push(item);
       });
-      return { id: section.id, title: section.title, blurb: section.blurb, quitar: section.quitar, from: section.from, until: section.until, items: items };
+      return { id: section.id, title: section.title, blurb: section.blurb, quitar: section.quitar, from: section.from, until: section.until, desayuno: section.desayuno, items: items };
     }).filter(function (section) { return section.items.length > 0; });
   };
 
@@ -299,7 +303,7 @@
     renderedSig = signature(meta);
 
     if (typeof paint === "function") {
-      Object.keys(registry).forEach(function (key) { paint(key, stateCache[key] || null, false); });
+      Object.keys(registry).forEach(function (key) { paint(key, entryFor(key), false); });
     }
     if (search && search.value.trim() && typeof applyFilter === "function") applyFilter();
 
@@ -364,10 +368,18 @@
     img.src = wanted;
   };
 
+  /* Precio de un plato: los de desayunos salen de la carta de desayunos y el
+     resto de la carta de mesas y domicilios. */
+  var entryFor = function (key) {
+    if (defaults[key] && defaults[key].desayuno) return (dCard && dCard[key]) || null;
+    return stateCache[key] || null;
+  };
+
   var paint = function (key, entry, animate) {
     var target = registry[key];
     var fallback = defaults[key];
     if (!target || !fallback) return;
+    if (fallback.desayuno) entry = (dCard && dCard[key]) || null;
 
     if (typeof entry === "number") entry = { price: entry };
 
@@ -429,6 +441,7 @@
 
     var applyState = function (state) {
       stateCache = state && typeof state === "object" ? state : {};
+      dCard = stateCache.__desayunos__ && typeof stateCache.__desayunos__ === "object" ? stateCache.__desayunos__ : {};
 
       /* El panel guarda en __domicilios__ el WhatsApp, el envío y los textos
          de pago de esta carta; pedido.js los toma al recibir el aviso. */
@@ -454,10 +467,23 @@
         }
       }
 
-      var nextMeta = stateCache.__loboburguer__ || { removed: [], added: [] };
-      var blockedSig = Object.keys(stateCache).filter(function (k) {
+      dCard = stateCache.__desayunos__ && typeof stateCache.__desayunos__ === "object" ? stateCache.__desayunos__ : {};
+
+      var dayMeta = stateCache.__loboburguer__ || { removed: [], added: [] };
+      var desMeta = dCard.__loboburguer__ || { removed: [], added: [] };
+      var nextMeta = {
+        removed: [].concat(dayMeta.removed || [], desMeta.removed || []),
+        added: [].concat(dayMeta.added || [], desMeta.added || [])
+      };
+
+      var blockedKeys = Object.keys(stateCache).filter(function (k) {
         return stateCache[k] && stateCache[k].blocked;
-      }).sort().join(",");
+      });
+      Object.keys(dCard).forEach(function (k) {
+        if (dCard[k] && dCard[k].blocked) blockedKeys.push("d:" + k);
+      });
+      var blockedSig = blockedKeys.sort().join(",");
+
       if (signature(nextMeta) !== renderedSig || blockedSig !== (window.__lobo_blocked_sig__ || "")) {
         window.__lobo_blocked_sig__ = blockedSig;
         meta = nextMeta;
@@ -466,7 +492,7 @@
       }
 
       Object.keys(registry).forEach(function (key) {
-        var next = stateCache[key] || null;
+        var next = entryFor(key);
         if (JSON.stringify(next) === JSON.stringify(liveValue[key] || null)) return;
         liveValue[key] = next;
         paint(key, next, true);
