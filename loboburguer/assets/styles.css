@@ -726,6 +726,81 @@ ul { padding: 0; list-style: none; }
   color: rgba(246, 236, 223, .28);
 }
 
+/* ---------- temporada navideña ---------- */
+
+/* copos en tres capas: el JavaScript dibuja el lienzo */
+
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .92;
+}
+
+/* gorrito de Papá Noel sobre los títulos */
+
+.hero__title,
+.cat__title {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero__title::after,
+.cat__title::after {
+  content: "";
+  position: absolute;
+  top: -.34em;
+  right: -.62em;
+  width: .56em;
+  height: .455em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cpath d='M10 38C10 22 26 6 46 4l8 10C38 16 28 26 26 38z' fill='%23b3202a'/%3E%3Cpath d='M26 38C28 26 38 16 54 14' fill='none' stroke='%23801420' stroke-width='1.8' opacity='.45'/%3E%3Ccircle cx='51' cy='9' r='7.6' fill='%23fdf7ee'/%3E%3Crect x='4' y='36' width='30' height='11' rx='5.5' fill='%23fdf7ee'/%3E%3Crect x='7' y='39' width='24' height='2' rx='1' fill='%23e6d9c6' opacity='.55'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(-11deg);
+  transform-origin: 50% 90%;
+  filter: drop-shadow(0 2px 3px rgba(23, 9, 5, .28));
+  pointer-events: none;
+}
+
+.hero__title::after {
+  top: -.3em;
+  right: -.06em;
+}
+
+@media (max-width: 719px) {
+  .cat__title::after { right: -.5em; width: .5em; height: .41em; }
+  .hero__title::after { top: -.26em; }
+}
+
+/* profundidad: sombra suave bajo los títulos */
+
+.hero__title {
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .22), 0 16px 38px rgba(0, 0, 0, .42);
+}
+
+.cat__title {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 8px 18px rgba(81, 19, 24, .12);
+}
+
+/* brillo cálido de temporada en la portada */
+
+.hero__veil {
+  background:
+    radial-gradient(96% 90% at 50% 46%, rgba(23, 9, 5, .34) 0%, rgba(23, 9, 5, .58) 52%, rgba(20, 8, 5, .86) 100%),
+    radial-gradient(60% 40% at 50% 96%, rgba(176, 138, 79, .16), transparent 70%),
+    linear-gradient(180deg, rgba(23, 9, 5, .68) 0%, rgba(23, 9, 5, .1) 28%, rgba(23, 9, 5, .1) 62%, rgba(23, 9, 5, .82) 100%);
+}
+
+@media (max-width: 860px) {
+  .hero__veil {
+    background:
+      radial-gradient(120% 92% at 46% 44%, rgba(23, 9, 5, .42) 0%, rgba(23, 9, 5, .68) 58%, rgba(20, 8, 5, .9) 100%),
+      radial-gradient(70% 36% at 50% 98%, rgba(176, 138, 79, .14), transparent 72%),
+      linear-gradient(180deg, rgba(23, 9, 5, .7) 0%, rgba(23, 9, 5, .18) 30%, rgba(23, 9, 5, .16) 62%, rgba(23, 9, 5, .86) 100%);
+  }
+}
+
 /* ---------- responsive ---------- */
 
 @media (min-width: 720px) {

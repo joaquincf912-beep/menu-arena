@@ -428,4 +428,117 @@
 
     empty.hidden = any;
   };
+
+  /* ---------- nieve navideña con profundidad ---------- */
+
+  (function snow() {
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var canvas = document.createElement("canvas");
+    canvas.className = "snow";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+
+    var ctx = canvas.getContext("2d");
+    if (!ctx) { canvas.remove(); return; }
+
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = 0;
+    var h = 0;
+    var flakes = [];
+    var raf = 0;
+
+    var make = function (spread) {
+      var depth = Math.random();
+      return {
+        z: depth,
+        x: Math.random() * (w + 80) - 40,
+        y: spread ? Math.random() * h : -16 - Math.random() * 70,
+        r: 0.7 + depth * 2.5,
+        vy: 12 + depth * 58,
+        vx: -4 - depth * 9,
+        sway: 0.4 + Math.random() * 1.3,
+        phase: Math.random() * Math.PI * 2
+      };
+    };
+
+    var resize = function () {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var count = Math.max(36, Math.min(170, Math.round((w * h) / 13000)));
+      flakes = [];
+      for (var i = 0; i < count; i += 1) flakes.push(make(true));
+
+      if (calm) paintStill();
+    };
+
+    var flake = function (f, time) {
+      var x = f.x + Math.sin(time * 0.0006 * f.sway + f.phase) * (7 + f.z * 16);
+      ctx.globalAlpha = 0.22 + f.z * 0.55;
+      ctx.beginPath();
+      ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = f.z > 0.72 ? "#fffdf8" : "#fffaf2";
+      ctx.fill();
+    };
+
+    var paintStill = function () {
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < flakes.length; i += 1) flake(flakes[i], 0);
+      ctx.globalAlpha = 1;
+    };
+
+    var last = 0;
+    var loop = function (time) {
+      var dt = last ? Math.min(46, time - last) : 16;
+      last = time;
+      ctx.clearRect(0, 0, w, h);
+
+      for (var i = 0; i < flakes.length; i += 1) {
+        var f = flakes[i];
+        f.y += (f.vy * dt) / 1000;
+        f.x += (f.vx * dt) / 1000;
+        if (f.y - f.r > h + 10 || f.x < -50) { flakes[i] = f = make(false); }
+        flake(f, time);
+      }
+
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(loop);
+    };
+
+    var start = function () {
+      if (calm || raf) return;
+      last = 0;
+      raf = requestAnimationFrame(loop);
+    };
+
+    var stop = function () {
+      if (!raf) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    resize();
+    start();
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", resize);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") start();
+      else stop();
+    });
+
+    if (window.matchMedia) {
+      var query = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var onChange = function (event) {
+        calm = event.matches;
+        if (calm) { stop(); paintStill(); }
+        else start();
+      };
+      if (query.addEventListener) query.addEventListener("change", onChange);
+      else if (query.addListener) query.addListener(onChange);
+    }
+  })();
 })();
