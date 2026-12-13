@@ -40,7 +40,7 @@ body {
   font-weight: 400;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  /* sin text-rendering: optimizeLegibility, que vuelve lento el texto en el teléfono */
 }
 
 img { display: block; max-width: 100%; }
@@ -851,6 +851,13 @@ ul { padding: 0; list-style: none; }
   .hero__emblem { width: 56px; }
   .hero__down { width: 44px; height: 44px; bottom: 18px; }
   .dish__name { font-size: 19px; }
+  /* Sin desenfoque de fondo en el teléfono: es lo que más cuesta al
+     desplazar la carta. El papel es casi opaco, así que se ve igual. */
+  .top {
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 @media (max-width: 719px) {

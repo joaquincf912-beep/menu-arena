@@ -636,7 +636,7 @@
     var ctx = canvas.getContext("2d");
     if (!ctx) { canvas.remove(); return; }
 
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var dpr = Math.min(1.5, window.devicePixelRatio || 1);
     var w = 0;
     var h = 0;
     var flakes = [];
@@ -678,7 +678,7 @@
       canvas.height = Math.max(1, Math.round(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      var count = Math.max(36, Math.min(170, Math.round((w * h) / 13000)));
+      var count = Math.max(26, Math.min(110, Math.round((w * h) / 20000)));
       flakes = [];
       for (var i = 0; i < count; i += 1) flakes.push(make(true));
 
@@ -686,9 +686,15 @@
     };
 
     var last = 0;
+    var frameAt = 0;
     var loop = function (time) {
-      var dt = last ? Math.min(46, time - last) : 16;
+      raf = requestAnimationFrame(loop);
+      /* 30 cuadros por segundo: alcanza para la nieve y deja libre el
+         teléfono mientras se desplaza la carta. */
+      if (time - frameAt < 32) return;
+      var dt = last ? Math.min(64, time - last) : 32;
       last = time;
+      frameAt = time;
       ctx.clearRect(0, 0, w, h);
 
       for (var i = 0; i < flakes.length; i += 1) {
@@ -700,12 +706,12 @@
       }
 
       ctx.globalAlpha = 1;
-      raf = requestAnimationFrame(loop);
     };
 
     var start = function () {
       if (calm || raf) return;
       last = 0;
+      frameAt = 0;
       raf = requestAnimationFrame(loop);
     };
 

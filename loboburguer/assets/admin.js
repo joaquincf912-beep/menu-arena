@@ -1138,17 +1138,28 @@
 
     var intro = document.createElement("div");
     intro.className = "intro";
-    intro.innerHTML = stateKey
-      ? "<h1>Precios, fotos y platos de la " + cardLabel + "</h1>" +
-        "<p>Estos platos aparecen solo en la <strong>" + cardLabel + "</strong>, cada uno con su precio. Escribe el precio en dólares y toca la foto para cambiarla; con <strong>Agregar plato</strong> sumas uno nuevo al final de su sección y con el basurero lo quitas. Se guarda solo y la " + cardLabel + " se actualiza en segundos. Deja el precio vacío para mostrar <code>Consultar</code>.</p>" +
+
+    var title = document.createElement("h1");
+    title.textContent = stateKey
+      ? "Precios, fotos y platos de la " + cardLabel
+      : "Precios, fotos y platos de la carta";
+    intro.appendChild(title);
+
+    /* La ayuda va plegada en el teléfono: así los precios quedan a la vista. */
+    var help = document.createElement("details");
+    help.className = "intro__help";
+    help.open = !window.matchMedia || window.matchMedia("(min-width: 641px)").matches;
+    help.innerHTML = "<summary>Cómo se usa</summary>" + (stateKey
+      ? "<p>Estos platos aparecen solo en la <strong>" + cardLabel + "</strong>, cada uno con su precio. Escribe el precio en dólares y toca la foto para cambiarla; con <strong>Agregar plato</strong> sumas uno nuevo al final de su sección y con el basurero lo quitas. Se guarda solo y la " + cardLabel + " se actualiza en segundos. Deja el precio vacío para mostrar <code>Consultar</code>.</p>" +
         "<p>Si un plato se agota, toca su etiqueta <strong>Disponible</strong> para ponerlo en <strong>Agotado</strong>: la " + cardLabel + " lo muestra agotado. Tócala otra vez para volver a habilitarlo.</p>" +
         (stateKey === "__desayunos__"
           ? "<p>La carta de desayunos también aparece en <strong>domicilios</strong>: allí se puede pedir de 6:30 a. m. a 11:00 a. m.</p>"
           : "")
-      : "<h1>Precios, fotos y platos de la carta</h1>" +
-        "<p>Escribe el precio en dólares y toca la foto de un plato para cambiarla. Con el botón <strong>Agregar plato</strong> sumas uno nuevo al final de su sección y con el basurero lo quitas de la carta. Se guarda solo y la carta de las mesas se actualiza en segundos. Deja el precio vacío para mostrar <code>Consultar</code>.</p>" +
+      : "<p>Escribe el precio en dólares y toca la foto de un plato para cambiarla. Con el botón <strong>Agregar plato</strong> sumas uno nuevo al final de su sección y con el basurero lo quitas de la carta. Se guarda solo y la carta de las mesas se actualiza en segundos. Deja el precio vacío para mostrar <code>Consultar</code>.</p>" +
         "<p>Si un plato se agota, toca su etiqueta <strong>Disponible</strong> para ponerlo en <strong>Agotado</strong>: deja de poder pedirse en domicilios y se muestra agotado en la carta. Tócala otra vez para volver a habilitarlo.</p>" +
-        "<p>En <strong>Carta de domicilios</strong> ajustas el WhatsApp, el horario del negocio, la hora en que se habilita la carta de la noche, el mínimo, el envío (que se confirma por WhatsApp según la distancia y la hora) y los textos de pago. Los platos y los precios son los mismos para la carta de mesas y la de domicilios.</p>";
+        "<p>En <strong>Carta de domicilios</strong> ajustas el WhatsApp, el horario del negocio, la hora en que se habilita la carta de la noche, el mínimo, el envío (que se confirma por WhatsApp según la distancia y la hora) y los textos de pago. Los platos y los precios son los mismos para la carta de mesas y la de domicilios.</p>");
+    intro.appendChild(help);
+
     app.appendChild(intro);
 
     if (domi && !stateKey) app.appendChild(buildDomiPanel(openPanels.domicilios));
@@ -1365,11 +1376,18 @@
 
     var endpoint = base + "/rest/v1/menu_state?id=eq." + encodeURIComponent(stateId) + "&select=state";
 
+    /* Si la red se queda colgada, a los 6 segundos el panel abre igual con la
+       carta de los archivos: nadie se queda mirando "Cargando la carta…". */
+    var controller = "AbortController" in window ? new AbortController() : null;
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, 6000);
+
     var load = base && apiKey
       ? fetch(endpoint, {
           headers: { apikey: apiKey, Authorization: "Bearer " + apiKey, Accept: "application/json" },
-          cache: "no-store"
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined
         }).then(function (response) {
+          clearTimeout(timer);
           if (!response.ok) throw new Error("HTTP " + response.status);
           return response.json();
         }).then(function (rows) {
@@ -1383,6 +1401,7 @@
     load
       .catch(function () { return null; })
       .then(function (state) {
+        clearTimeout(timer);
         root = state && typeof state === "object" ? state : {};
         if (stateKey) {
           var nested = root[stateKey];

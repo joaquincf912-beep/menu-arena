@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/admin.css?v=14">
+<link rel="stylesheet" href="assets/admin.css?v=15">
 <link rel="icon" href="assets/img/logo.svg">
 </head>
 <body>
@@ -27,15 +27,25 @@
     <p class="top__name">Loboburguer<span>Panel de la carta</span></p>
   </div>
 
+  <nav class="switch" aria-label="Carta que administras">
+    <a class="switch__item is-on" data-carta="dia" href="admin.html" aria-current="page">Mesas</a>
+    <a class="switch__item" data-carta="desayunos" href="admin.html?carta=desayunos">Desayunos</a>
+    <a class="switch__item" data-carta="noche" href="admin.html?carta=noche">Noche</a>
+  </nav>
+
   <div class="top__nav">
-    <nav class="switch" aria-label="Carta que administras">
-      <a class="switch__item is-on" data-carta="dia" href="admin.html" aria-current="page">Mesas</a>
-      <a class="switch__item" data-carta="desayunos" href="admin.html?carta=desayunos">Desayunos</a>
-      <a class="switch__item" data-carta="noche" href="admin.html?carta=noche">Noche</a>
-    </nav>
-    <a class="top__link" href="qr.html" target="_blank" rel="noopener">Ver QR</a>
-    <a class="top__link" href="index.html" target="_blank" rel="noopener">Ver carta</a>
-    <a class="top__link" href="domicilios.html" target="_blank" rel="noopener">Ver domicilios</a>
+    <a class="top__link" href="qr.html" target="_blank" rel="noopener" aria-label="Ver el QR de las mesas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><path d="M13.5 13.5h3v3h-3zM18.5 18.5h2v2h-2z"/></g></svg>
+      Ver QR
+    </a>
+    <a class="top__link" href="index.html" target="_blank" rel="noopener" aria-label="Ver la carta de las mesas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5h9l4 4v11h-13z"/><path d="M9 12h6M9 15.5h6"/></g></svg>
+      Ver carta
+    </a>
+    <a class="top__link" href="domicilios.html" target="_blank" rel="noopener" aria-label="Ver la carta de domicilios">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5V9h9v7.5"/><path d="M12 11.5h3.6l3.4 3.8v1.2"/><circle cx="7" cy="18" r="1.7"/><circle cx="17" cy="18" r="1.7"/></g></svg>
+      Domicilios
+    </a>
   </div>
 </header>
 
@@ -86,6 +96,6 @@
   })();
 </script>
 <script src="assets/qrcode.js"></script>
-<script src="assets/admin.js?v=18"></script>
+<script src="assets/admin.js?v=19"></script>
 </body>
 </html>

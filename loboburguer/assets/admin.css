@@ -1134,3 +1134,476 @@ body.is-locked { overflow: hidden; }
   .row__price { justify-self: stretch; }
   .row__actions { justify-content: flex-start; }
 }
+
+/* ==========================================================================
+   Aspecto de aplicación
+   Tarjetas suaves, pastillas y botones grandes: se toca todo con el pulgar.
+   ========================================================================== */
+
+:root {
+  --shell: #f3ede3;
+  --radius: 18px;
+  --radius-sm: 13px;
+  --shadow-1: 0 1px 2px rgba(36, 27, 22, .06);
+  --shadow-2: 0 14px 34px -22px rgba(36, 27, 22, .5);
+}
+
+body {
+  background: var(--shell);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+/* ---------- barra de arriba ---------- */
+
+.top {
+  gap: 12px;
+  padding: 10px clamp(12px, 3vw, 26px);
+  background: rgba(251, 247, 241, .94);
+  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  backdrop-filter: saturate(140%) blur(12px);
+  border-bottom: 1px solid rgba(230, 219, 204, .9);
+}
+
+.top__brand { gap: 10px; }
+.top__brand img { width: 34px; height: 34px; }
+
+.top__name {
+  font-size: 18px;
+  letter-spacing: .1em;
+}
+
+.top__name span {
+  font-size: 8px;
+  letter-spacing: .02em;
+  text-transform: none;
+  margin-top: 2px;
+}
+
+.top__nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.top__link {
+  height: 38px;
+  padding: 0 14px;
+  gap: 6px;
+  border: 1px solid #e7dbca;
+  border-radius: 999px;
+  background: #fffdf9;
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: none;
+  box-shadow: var(--shadow-1);
+}
+
+.top__link svg { width: 15px; height: 15px; flex: none; }
+.top__link:hover { border-color: var(--wine); color: var(--wine); }
+
+/* cambio de carta: Mesas / Desayunos / Noche */
+
+.switch {
+  gap: 3px;
+  padding: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: #ece2d3;
+}
+
+.switch__item {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 11px;
+  font-size: 10.5px;
+  letter-spacing: .1em;
+  color: #7d6a58;
+}
+
+.switch__item.is-on {
+  background: #fffdf9;
+  color: var(--wine);
+  box-shadow: var(--shadow-1);
+}
+
+/* ---------- contenido ---------- */
+
+.wrap { max-width: 980px; }
+
+.intro h1 { font-size: clamp(26px, 3.6vw, 36px); }
+.intro p { font-size: 13px; line-height: 1.65; }
+
+/* ayuda plegable: en el teléfono arranca cerrada */
+
+.intro__help { margin-top: 10px; }
+
+.intro__help summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #efe6d8;
+  color: var(--wine);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.intro__help summary::-webkit-details-marker { display: none; }
+
+.intro__help summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .2s ease;
+}
+
+.intro__help[open] summary::after { transform: rotate(225deg); margin-top: 2px; }
+.intro__help p { margin-top: 9px; }
+
+@media (min-width: 641px) {
+  .intro__help[open] summary { display: none; }
+  .intro__help[open] p { margin-top: 8px; }
+}
+
+.panel {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-1), var(--shadow-2);
+  margin-bottom: 12px;
+}
+
+.panel__head {
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+.panel__chev {
+  width: 26px;
+  height: 26px;
+  padding: 6px;
+  border-radius: 9px;
+  background: #f4ece0;
+  color: var(--wine);
+}
+
+.panel__title {
+  font-family: var(--sans);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  color: var(--ink);
+}
+
+.panel__count {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f4ece0;
+  font-size: 10px;
+  letter-spacing: .04em;
+  text-transform: none;
+  color: #7d6a58;
+}
+
+.panel__body { background: #f7f2ea; border-top: 0; }
+
+/* ---------- filas ---------- */
+
+.row {
+  padding: 13px 16px;
+  border-bottom: 1px solid #f0e8dc;
+}
+
+.row__thumb {
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(36, 27, 22, .06);
+}
+
+.row__name { font-size: 14.5px; font-weight: 600; }
+.row__name span { font-size: 11.5px; line-height: 1.4; }
+
+.row__price {
+  height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: #f4eee4;
+  box-shadow: inset 0 0 0 1px rgba(36, 27, 22, .06);
+}
+
+.row__price:focus-within {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--wine), 0 0 0 3px rgba(109, 31, 39, .1);
+}
+
+.row__price input { font-size: 15px; font-weight: 500; }
+.row__price b { color: var(--wine); }
+
+.row__reset,
+.row__del {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #f4eee4;
+  opacity: 1;
+}
+
+.row__reset:hover,
+.row__del:hover { background: #ece2d3; }
+
+.row__flag {
+  border: 0;
+  background: transparent;
+  padding: 3px 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .01em;
+  text-transform: none;
+  color: #7d6a58;
+}
+
+.row__flag::before { width: 7px; height: 7px; }
+
+.row__flag.is-on { background: transparent; color: #9a2b26; }
+.row__flag.is-on::before { background: #c0524b; }
+
+.row__opt {
+  border: 0;
+  border-radius: 10px;
+  background: #f4eee4;
+}
+
+/* ---------- agregar ---------- */
+
+.panel__foot {
+  padding: 12px 16px 16px;
+  border-top: 0;
+  background: transparent;
+}
+
+.add-btn {
+  border: 1px dashed #d5c6b1;
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  background: #fffdf9;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wine);
+}
+
+.add-btn:hover { border-color: var(--wine); background: #fdf8f0; }
+
+.add,
+.domi,
+.peds {
+  padding: 14px 16px 18px;
+  background: transparent;
+}
+
+.add input,
+.add textarea,
+.domi input,
+.domi textarea {
+  border: 0;
+  border-radius: 12px;
+  background: #fffdf9;
+  box-shadow: inset 0 0 0 1px var(--line);
+  min-height: 44px;
+}
+
+.add input:focus,
+.add textarea:focus,
+.domi input:focus,
+.domi textarea:focus {
+  box-shadow: inset 0 0 0 1.5px var(--wine), 0 0 0 3px rgba(109, 31, 39, .1);
+}
+
+.domi label,
+.add label { font-size: 10px; letter-spacing: .07em; }
+
+.peds__stat {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: #fffdf9;
+  box-shadow: var(--shadow-1);
+}
+
+.pord {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: #fffdf9;
+  box-shadow: var(--shadow-1);
+  padding: 12px 14px;
+}
+
+.qr__frame { border: 0; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--line); }
+.qr__btn { height: 36px; border-radius: 999px; background: #fffdf9; }
+.qr__quick button { height: 34px; border-radius: 999px; background: #fffdf9; }
+
+/* ---------- entrada con PIN ---------- */
+
+.lock {
+  border: 0;
+  border-radius: 22px;
+  padding: 30px 24px 24px;
+  box-shadow: var(--shadow-1), 0 24px 60px -34px rgba(36, 27, 22, .55);
+}
+
+.lock img { width: 58px; }
+.lock h1 { font-size: 27px; }
+.lock input { height: 58px; border: 0; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); background: #fffdf9; }
+.lock button { height: 54px; border-radius: 14px; letter-spacing: .12em; font-size: 12px; }
+
+/* ---------- aviso de guardado ---------- */
+
+.bar {
+  border-radius: 16px;
+  padding: 11px 16px;
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .55);
+}
+
+/* ---------- confirmación ---------- */
+
+.confirm { background: rgba(36, 27, 22, .5); }
+.confirm__box { border: 0; border-radius: 20px; }
+.confirm__cancel,
+.confirm__ok { height: 46px; border-radius: 13px; font-size: 13.5px; }
+.confirm__ok { background: var(--wine); }
+
+/* ==========================================================================
+   Teléfono: barra compacta y cada plato como una tarjeta
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  :root { --radius: 20px; }
+
+  .top {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 10px;
+  }
+
+  .top__brand { order: 1; flex: 1 1 auto; min-width: 0; gap: 9px; }
+  .top__brand img { width: 30px; height: 30px; }
+  .top__name { font-size: 16px; letter-spacing: .09em; }
+  .top__name span { font-size: 7.5px; }
+
+  .top__nav { order: 2; flex: 0 0 auto; gap: 6px; }
+
+  /* en el teléfono los accesos quedan solo con el icono */
+  .top__link {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    font-size: 0;
+    border-radius: 13px;
+  }
+  .top__link svg { width: 18px; height: 18px; }
+
+  .switch {
+    order: 3;
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 4px;
+    border-radius: 15px;
+  }
+  .switch__item { height: 40px; padding: 0 6px; font-size: 10px; letter-spacing: .06em; border-radius: 12px; }
+
+  .wrap { padding: 16px 12px calc(120px + env(safe-area-inset-bottom, 0px)); }
+
+  .intro { margin-bottom: 14px; padding: 0 4px; }
+  .intro h1 { font-size: 23px; line-height: 1.15; }
+  .intro p { font-size: 12.5px; line-height: 1.6; }
+  .intro__help { margin-top: 8px; }
+  .intro__help summary { height: 36px; padding: 0 15px; font-size: 11.5px; }
+
+  .panel { margin-bottom: 10px; }
+  .panel__head { padding: 14px 14px; gap: 10px; }
+  .panel__title { font-size: 14.5px; }
+  .panel__count { font-size: 9.5px; padding: 3px 9px; }
+
+  /* el fondo del panel se separa para que cada plato se lea como tarjeta */
+  .panel__body {
+    display: grid;
+    gap: 8px;
+    padding: 8px;
+    background: #f2ebe0;
+  }
+
+  .row {
+    grid-template-columns: 56px minmax(0, 1fr) 94px;
+    grid-template-areas: "thumb name name" "thumb price actions";
+    gap: 8px 10px;
+    padding: 12px;
+    border-radius: 15px;
+    border-bottom: 0;
+    background: #fffdf9;
+    box-shadow: var(--shadow-1);
+  }
+
+  .row__thumb { width: 56px; height: 56px; grid-area: thumb; border-radius: 13px; }
+  .row__name { font-size: 14.5px; }
+  .row__price {
+    grid-area: price;
+    justify-self: end;
+    width: 132px;
+    height: 44px;
+    padding: 0 12px;
+  }
+  .row__actions { grid-area: actions; gap: 6px; }
+  .row__reset,
+  .row__del { width: 38px; height: 38px; border-radius: 12px; }
+  .row__opts { grid-column: 1 / -1; padding: 4px 0 0; }
+
+  .domi,
+  .peds,
+  .add { padding: 12px 8px 14px; }
+  .domi__grid,
+  .peds__stats { gap: 8px; }
+
+  .panel__foot { padding: 10px 12px 12px; }
+  .add-btn { padding: 13px 16px; border-radius: 14px; }
+
+  .bar {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    border-radius: 16px;
+    padding: 11px 14px;
+  }
+
+  .lock {
+    margin: 6vh 4px 0;
+    padding: 28px 22px 22px;
+    border-radius: 24px;
+  }
+
+  .confirm { place-items: end center; padding: 10px; }
+  .confirm__box { border-radius: 22px; }
+  .confirm__cancel,
+  .confirm__ok { height: 50px; }
+}
+
+@media (max-width: 380px) {
+  .row {
+    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-areas: "thumb name" "price price" "actions actions";
+  }
+  .row__thumb { width: 48px; height: 48px; }
+  .row__price { width: auto; justify-self: stretch; }
+  .row__actions { justify-content: flex-end; }
+}
