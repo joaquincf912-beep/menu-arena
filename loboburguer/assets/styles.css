@@ -426,6 +426,10 @@ ul { padding: 0; list-style: none; }
   align-items: start;
   padding: 15px 0;
   border-top: 1px solid var(--line-soft);
+  /* El navegador solo dibuja los platos que se ven: el scroll y la
+     apertura son más livianos en el teléfono. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 92px;
 }
 
 .grid > .dish:first-child { border-top: 0; padding-top: 0; }
@@ -851,6 +855,7 @@ ul { padding: 0; list-style: none; }
   .hero__emblem { width: 56px; }
   .hero__down { width: 44px; height: 44px; bottom: 18px; }
   .dish__name { font-size: 19px; }
+  .dish__ph img { filter: none; }
   /* Sin desenfoque de fondo en el teléfono: es lo que más cuesta al
      desplazar la carta. El papel es casi opaco, así que se ve igual. */
   .top {
@@ -895,6 +900,7 @@ ul { padding: 0; list-style: none; }
 }
 
 @media (hover: none) {
+  .dish__ph img { transition: none; }
   .dish:hover .dish__ph img { transform: none; }
   .hero__down:hover { transform: translateX(-50%); }
 }

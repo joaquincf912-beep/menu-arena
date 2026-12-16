@@ -22,13 +22,14 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap"></noscript>
-<link rel="stylesheet" href="assets/styles.css?v=20">
+<link rel="preload" as="image" href="assets/img/hero-fire-800.jpg" imagesrcset="assets/img/hero-fire-800.jpg 800w, assets/img/hero-fire.jpg 1600w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="assets/styles.css?v=21">
 <link rel="icon" href="assets/img/logo.svg">
 </head>
 <body>
 
 <section class="hero" id="inicio">
-  <img class="hero__photo" src="assets/img/hero-fire.jpg" alt="Salteado al fuego en la cocina de Loboburguer" width="1600" height="882" fetchpriority="high" decoding="async">
+  <img class="hero__photo" src="assets/img/hero-fire.jpg" srcset="assets/img/hero-fire-800.jpg 800w, assets/img/hero-fire.jpg 1600w" sizes="100vw" alt="Salteado al fuego en la cocina de Loboburguer" width="1600" height="882" fetchpriority="high" decoding="async">
   <div class="hero__veil" aria-hidden="true"></div>
   <div class="hero__inner">
     <img class="hero__emblem" src="assets/img/emblem.svg" alt="" width="74" height="74" aria-hidden="true">
@@ -85,6 +86,6 @@
 
 <script src="assets/config.js?v=3"></script>
 <script src="assets/data.js?v=5"></script>
-<script src="assets/app.js?v=14"></script>
+<script src="assets/app.js?v=15"></script>
 </body>
 </html>

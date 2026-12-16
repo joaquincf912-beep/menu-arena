@@ -1,5 +1,17 @@
 /* Loboburguer — panel de administración */
 
+/* Rendimiento: barra sólida sin desenfoque y filas que se dibujan al verse. */
+.top {
+  background: #f5f2ec;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
+
 :root {
   --paper: #faf6f0;
   --surface: #fffdf9;

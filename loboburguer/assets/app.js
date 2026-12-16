@@ -357,11 +357,17 @@
 
   var progress = document.getElementById("progress");
 
+  var progressBusy = false;
   var updateProgress = function () {
-    if (!progress) return;
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    var value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    progress.style.transform = "scaleX(" + value + ")";
+    if (!progress || progressBusy) return;
+    progressBusy = true;
+    /* Un solo cálculo por cuadro: la barra no frena el desplazamiento. */
+    requestAnimationFrame(function () {
+      progressBusy = false;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progress.style.transform = "scaleX(" + value + ")";
+    });
   };
 
   window.addEventListener("scroll", updateProgress, { passive: true });
@@ -494,9 +500,9 @@
     var frameAt = 0;
     var loop = function (time) {
       raf = requestAnimationFrame(loop);
-      /* 30 cuadros por segundo: alcanza para la nieve y deja libre el
+      /* 24 cuadros por segundo: alcanza para la nieve y deja libre el
          teléfono mientras se desplaza la carta. */
-      if (time - frameAt < 32) return;
+      if (time - frameAt < 42) return;
       var dt = last ? Math.min(64, time - last) : 32;
       last = time;
       frameAt = time;
@@ -528,6 +534,17 @@
 
     resize();
     start();
+
+    /* Mientras se desliza la carta la nieve se detiene: todo el trabajo
+       del teléfono queda para mover el texto y las fotos. */
+    var resumeTimer = 0;
+    window.addEventListener("scroll", function () {
+      stop();
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(function () {
+        if (document.visibilityState !== "hidden") start();
+      }, 180);
+    }, { passive: true });
 
     window.addEventListener("resize", resize);
     window.addEventListener("orientationchange", resize);
